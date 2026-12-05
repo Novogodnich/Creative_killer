@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class Creative_killer implements ModInitializer {
     public static Config config;
+    protected static Logger logger = LoggerFactory.getLogger("creative_killer");
     public static final ModMetadata metadata = FabricLoader.getInstance().getModContainer("creative_killer").get().getMetadata();
 
     @Override
@@ -35,14 +38,14 @@ public class Creative_killer implements ModInitializer {
             final ObjectMapper mapper = new ObjectMapper();
             try {
                 config = mapper.readValue(configPath.toFile(), Config.class);
-            } catch (IOException ignored) {
+            } catch (IOException e) {
                 config = new Config(false, true);
-                LogService.error("Error reading config file. Using default values.");
+                logger.error("Error reading config file. Using default values.", e);
             }
         }
         else {
             config = new Config(false, true);
-            LogService.warning("Config file not found. Using default values.");
+            logger.warn("Config file not found. Using default values.");
         }
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, ignored) -> {
@@ -60,14 +63,14 @@ public class Creative_killer implements ModInitializer {
                             if (target instanceof net.minecraft.world.entity.player.Player targetPlayer) {
                                 targetPlayer.kill(serverLevel);
                                 targetPlayer.discard();
-                                LogService.info(player.getName() + " killed " + targetPlayer.getName() + " without Creative Killer");
+                                logger.info("{} killed {} without Creative Killer", player.getName(), targetPlayer.getName());
                                 return InteractionResult.SUCCESS;
                             } else {
                                 target.kill(serverLevel);
-                                LogService.info(player.getName() + " killed entity " + target.getName() + " without Creative Killer");
+                                logger.info("{} killed entity {} without Creative Killer", player.getName(), target.getName());
                                 return InteractionResult.SUCCESS;
                             }
-                        } else LogService.info(player.getName() + " does not have rights to kill " + target.getName() + " without Creative Killer");
+                        } else logger.info("{} does not have rights to kill {} without Creative Killer", player.getName(), target.getName());
                     }
                     else {
                         if (!(world instanceof ServerLevel serverLevel)) throw new RuntimeException();
@@ -77,14 +80,14 @@ public class Creative_killer implements ModInitializer {
                             if (target instanceof net.minecraft.world.entity.player.Player targetPlayer) {
                                 targetPlayer.kill(serverLevel);
                                 targetPlayer.discard();
-                                LogService.info(player.getName() + " killed " + targetPlayer.getName() + " without Creative Killer");
+                                logger.info("{} killed {} without Creative Killer", player.getName(), targetPlayer.getName());
                                 return InteractionResult.SUCCESS;
                             } else {
                                 target.kill(serverLevel);
-                                LogService.info(player.getName() + " killed entity " + target.getName() + " without Creative Killer");
+                                logger.info("{} killed entity {} without Creative Killer", player.getName(), target.getName());
                                 return InteractionResult.SUCCESS;
                             }
-                        } else LogService.info(player.getName() + " does not have rights to kill " + target.getName() + " without Creative Killer");
+                        } else logger.info("{} does not have rights to kill {} without Creative Killer", player.getName(), target.getName());
                     }
                 }
             }
@@ -110,18 +113,18 @@ public class Creative_killer implements ModInitializer {
                             if (server.getPlayerList().isOp(player.nameAndId()) || canKillAll.join() || canKillPlayer.join()) {
                                 targetPlayer.kill(serverLevel);
                                 targetPlayer.discard();
-                                LogService.info(player.getName() + " killed " + targetPlayer.getName() + " with Creative Killer");
+                                logger.info("{} killed {} with Creative Killer", player.getName(), targetPlayer.getName());
                                 return InteractionResult.SUCCESS;
-                            } else LogService.info(player.getName() + " does not have rights to kill " + targetPlayer.getName() + " with Creative Killer");
+                            } else logger.info("{} does not have rights to kill {} with Creative Killer", player.getName(), targetPlayer.getName());
                         }
                         else {
                             if (world instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                                 MinecraftServer server = serverLevel.getServer();
                                 if (server.getPlayerList().isOp(player.nameAndId()) || canKillAll.join() || canKillMob.join()) {
                                     target.kill(serverLevel);
-                                    LogService.info(player.getName() + " killed entity " + target.getName() + " with Creative Killer");
+                                    logger.info("{} killed entity {} with Creative Killer", player.getName(), target.getName());
                                     return InteractionResult.SUCCESS;
-                                } else LogService.info(player.getName() + " does not have rights to kill entity " + target.getName() + " with Creative Killer");
+                                } else logger.info("{} does not have rights to kill entity {} with Creative Killer", player.getName(), target.getName());
                             }
                         }
                     }
@@ -135,7 +138,7 @@ public class Creative_killer implements ModInitializer {
             final var response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() != 200) {
-                LogService.error("Error getting latest version: Wrong response code(" + response.statusCode() + ")");
+                logger.error("Error getting latest version: Wrong response code({})", response.statusCode());
             } else {
                 final ObjectMapper mapper = new ObjectMapper();
                 Map<String, String> latestVersions = mapper.readValue(response.body(), new TypeReference<>() {});
@@ -144,11 +147,11 @@ public class Creative_killer implements ModInitializer {
 
                 String latest = latestVersions.get(expectedVersion);
                 if (latest != null && !latest.equals(metadata.getVersion().getFriendlyString())) {
-                    LogService.warning("Not latest version of mod. Latest: " + latest + ", current: " + metadata.getVersion().getFriendlyString());
+                    logger.warn("Not latest version of creative killer. Latest: {}, current: {}. Download: https://github.com/Novogodnich/Creative_killer/releases", latest, metadata.getVersion().getFriendlyString());
                 }
             }
         } catch (IOException | InterruptedException e) {
-            LogService.error("Error getting latest version: " + e.getMessage());
+            logger.error("Error getting latest version: {}", e.getMessage(), e);
         }
     }
 
