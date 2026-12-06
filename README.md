@@ -89,4 +89,4 @@ Singleplayer compatibility has not been tested with this mod and is not recommen
 
 ### Support me
 *I have enough money to live, but if you want more updates, you can support me in LTC:
-`LPdWTvdipEGiYhHCdwnUpga7gR22kvLUFo`*
+`LPdWTvdipEGiYhHCdwnUpga7gR22kvLUFo` or BTC: `bc1qhypl8walkl06e3agmgjkt22wkwvcjq32ykza5z`*
