@@ -3,9 +3,10 @@
 Supported project versions will be listed here.
 |  | 26.3 | 1.21.11 |
 | -| ---- | ------- |
-| 1.x | ❌ | ❌ |
+| 1.x | no releases | ❌ |
 | 2.x | ✅ | ❌ |
-| 3.x | ✅ | ✅
+| 3.x | ✅ | ✅ |
+| 4.x | ✅ | no releases |
 
 
 
