@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "creative_killer",
-  "version": "3.2.1",
+  "version": "4.0",
   "name": "Creative Killer",
   "description": "Adds a sword for admins which kills all players even in creative",
   "authors": ["Novogodnich"],
@@ -18,9 +18,9 @@
     "creative_ciller.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=${loader_version}",
+    "fabricloader": ">=0.19.3",
     "fabric-permissions-api-v0": "*",
-    "fabric-api": "*",
+    "fabric-api": ">=0.160.3",
     "minecraft": "26.3"
   }
 }

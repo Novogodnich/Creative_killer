@@ -1,8 +1,13 @@
 package ru.rootpoint.creative_ciller;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import java.util.Set;
 
-@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record Config(boolean activeAllMode, boolean permissionsForOpsNeeded) {
+import com.google.gson.annotations.SerializedName;
+
+public record Config(
+        @SerializedName("active_all_mode")
+        boolean activeAllMode,
+        @SerializedName("permissions_for_ops_needed_categories")
+        Set<OperationType> permissionsForOpsNeededCategories
+) {
 }
