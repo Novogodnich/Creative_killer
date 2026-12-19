@@ -26,7 +26,7 @@ You can just download it, but if you want hardcore...
 2. Place the resulting `.jar` file from the `build/libs/` folder into your server's `mods` folder.
 3. Restart the server.
 
-# ### How to Obtain the Weapon
+### How to Obtain the Weapon
 
 Creative Killer now has its own command for obtaining the weapon!
 
