@@ -1,7 +1,6 @@
 package ru.rootpoint.creative_ciller;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonParseException;
+import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.brigadier.Command;
 import me.lucko.fabric.api.permissions.v0.Permissions;
@@ -22,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,12 +41,12 @@ import java.util.concurrent.CompletableFuture;
 
 public class Creative_killer implements ModInitializer {
     public static Config config;
+    protected final Gson gson = new Gson();
     protected static Logger logger = LoggerFactory.getLogger("creative_killer");
-    public static final ModMetadata metadata = FabricLoader.getInstance().getModContainer("creative_killer").get().getMetadata();
+    public static final ModMetadata metadata = FabricLoader.getInstance().getModContainer("creative_killer").orElseThrow(IllegalStateException::new).getMetadata();
 
     @Override
     public void onInitialize() {
-        Gson gson = new Gson();
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve("creative_killer.json");
         if (Files.exists(configPath)) {
             try (Reader reader = Files.newBufferedReader(configPath)) {
@@ -143,53 +143,40 @@ public class Creative_killer implements ModInitializer {
             return InteractionResult.PASS;
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
-            dispatcher.register(
-                    Commands.literal("ck")
-                            .requires(source -> {
-                                if (source.getPlayer() == null) return false;
-                                final CompletableFuture<Boolean> hasPermission = hasPermission(source.getPlayer(), "creative-killer.getCK");
-                                if (!config.permissionsForOpsNeededCategories().contains(OperationType.GET_CK) && source.getLevel().getServer().getPlayerList().isOp(source.getPlayer().nameAndId())) return true;
-                                else return hasPermission.join();
-                            })
-                            .executes((context) -> {
-                                if (context.getSource().getPlayer() == null) {
-                                    context.getSource().sendFailure(Component.literal("Player is null"));
-                                    return 0;
-                                }
-                                else if (!context.getSource().getPlayer().isAlive()) {
-                                    context.getSource().sendFailure(Component.literal("Player died"));
-                                    return 0;
-                                }
-                                else {
-                                    ServerPlayer player = context.getSource().getPlayer();
-                                    ItemStack stack = new ItemStack(Items.NETHERITE_SWORD, 1);
-                                    stack.set(DataComponents.CUSTOM_NAME, Component.literal("Creative Killer"));
-                                    player.getInventory().add(stack);
-                                    logger.info("{} got Creative Killer", player.getName().getString());
-                                    context.getSource().sendSuccess(() -> Component.literal("Given Creative Killer"), false);
-                                    return Command.SINGLE_SUCCESS;
-                                }
-                            })
-            );
-        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(
+                Commands.literal("ck")
+                        .requires(source -> {
+                            if (source.getPlayer() == null) return false;
+                            final CompletableFuture<Boolean> hasPermission = hasPermission(source.getPlayer(), "creative-killer.getCK");
+                            if (!config.permissionsForOpsNeededCategories().contains(OperationType.GET_CK) && source.getLevel().getServer().getPlayerList().isOp(source.getPlayer().nameAndId())) return true;
+                            else return hasPermission.join();
+                        })
+                        .executes((context) -> {
+                            if (context.getSource().getPlayer() == null) {
+                                context.getSource().sendFailure(Component.literal("Player is null"));
+                                return 0;
+                            }
+                            else if (!context.getSource().getPlayer().isAlive()) {
+                                context.getSource().sendFailure(Component.literal("Player died"));
+                                return 0;
+                            }
+                            else {
+                                ServerPlayer player = context.getSource().getPlayer();
+                                ItemStack stack = new ItemStack(Items.NETHERITE_SWORD, 1);
+                                stack.set(DataComponents.CUSTOM_NAME, Component.literal("Creative Killer"));
+                                player.getInventory().add(stack);
+                                logger.info("{} got Creative Killer", player.getName().getString());
+                                context.getSource().sendSuccess(() -> Component.literal("Given Creative Killer"), false);
+                                return Command.SINGLE_SUCCESS;
+                            }
+                        })
+        ));
 
         try (final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()) {
-            final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create("https://root-point.ru/api/latest-version?mod=CK")).build();
-            final var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            final String latest = getLatestVersion(client);
 
-            if (response.statusCode() != 200) {
-                logger.error("Error getting latest version: Wrong response code({})", response.statusCode());
-            } else {
-                Type mapType = new TypeToken<Map<String, String>>() {}.getType();
-                Map<String, String> latestVersions = gson.fromJson(response.body(), mapType);
-
-                final String expectedVersion = FabricLoader.getInstance().getModContainer("minecraft").map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
-
-                String latest = latestVersions.get(expectedVersion);
-                if (latest != null && !latest.equals(metadata.getVersion().getFriendlyString())) {
-                    logger.warn("Not latest version of creative killer. Latest: {}, current: {}. Download: https://github.com/Novogodnich/Creative_killer/releases", latest, metadata.getVersion().getFriendlyString());
-                }
+            if (latest != null && !latest.equals(metadata.getVersion().getFriendlyString())) {
+                logger.warn("Not latest version of creative killer. Latest: {}, current: {}. Download from https://github.com/Novogodnich/Creative_killer/releases", latest, metadata.getVersion().getFriendlyString());
             }
         } catch (IOException e) {
             logger.error("Error getting latest version: {}", e.getMessage(), e);
@@ -197,9 +184,28 @@ public class Creative_killer implements ModInitializer {
             logger.error("Interrupted: {}", e.getMessage(), e);
             Thread.currentThread().interrupt();
         }
+
     }
 
-    public CompletableFuture<Boolean> hasPermission(@NonNull ServerPlayer player, String permission) {
+    public final CompletableFuture<Boolean> hasPermission(@NonNull ServerPlayer player, String permission) {
         return Permissions.check(player.getGameProfile(), permission, false);
     }
+
+    protected final String getLatestVersion(@Nullable HttpClient client) throws IOException, InterruptedException {
+        if (client == null) client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create("https://root-point.ru/api/latest-version?mod=CK")).build();
+        final var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Wrong response code(" + response.statusCode() + ")");
+        } else {
+            Type mapType = new TypeToken<Map<String, String>>() {}.getType();
+            Map<String, String> latestVersions = gson.fromJson(response.body(), mapType);
+
+            final String expectedVersion = FabricLoader.getInstance().getModContainer("minecraft").map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+
+            return latestVersions.get(expectedVersion);
+        }
+    }
+
 }

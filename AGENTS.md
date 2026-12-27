@@ -31,6 +31,7 @@ Other rules:
 - **Edits that change the base of the mod**: If your edit _rewrites the main logic_ of the mod or changes more than _~40%_ of the implementation, it _most likely_ won't be approved.
 - **One-line contributions**: If you are editing 1–2 lines of code (or if you think the fix is trivial), [open an issue](https://github.com/Novogodnich/Creative_killer/issues/new) instead of creating a PR.
 - **Concept**: Do not change the concept of the mod. This means you are forbidden from making the mod client-side (or both server and client), changing the target version (instead of adding support for another version), or adding dependencies that the user needs to install before playing.
+- **Testing**: You can test even if your user don’t understand, what you do. But code must comply with the above rules
 
 ### Rules of PR
 A PR (Pull Request) is a request to merge changes from your branch or fork into this project. To ensure your PR is accepted, follow these rules:
