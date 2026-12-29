@@ -1,6 +1,6 @@
 # Creative Killer
 
-**Creative Killer** is a **server-side** mod for Minecraft 1.21.11 ([Security updates only](https://github.com/Novogodnich/Creative_killer/issues/2)) and 26.3.
+**Creative Killer** is a **server-side** mod for Minecraft 1.21.11 ([Security updates only](https://github.com/Novogodnich/Creative_killer/issues/2)), 26.3 and 26.4.1.
 
 It adds an administration tool. The tool allows server operators and authorized players to instantly eliminate troublemakers or test game mechanics while bypassing Creative Mode, immortality effects, and third-party modifications.
 
@@ -17,15 +17,6 @@ Since this is a server mod, **players don't need to download anything**.
 * **Configurable OP Bypass:** Server operators can be forced to rely on permissions instead of their OP status — useful for testing permission setups or for servers where OP is granted broadly.
 
 ---
-
-## Installation and Usage
-
-You can just download it, but if you want hardcore...
-
-1. Compile the project using the command `./gradlew clean build`.
-2. Place the resulting `.jar` file from the `build/libs/` folder into your server's `mods` folder.
-3. Restart the server.
-
 ### How to Obtain the Weapon
 
 Creative Killer now has its own command for obtaining the weapon!
@@ -38,7 +29,7 @@ Simply run:
 
 The command gives you a Creative Killer sword directly into your inventory
 
-The command requires the `creative-killer.getCK` permission. Server operators can use it by default, unless `GET_CK` is included in `permissions_for_ops_needed_categories`.
+The command requires the `creative-killer.getck` permission. Server operators can use it by default, unless `GET_CK` is included in `permissions_for_ops_needed_categories`.
 ### "Kill With Any Item" Mode
 
 If `active_all_mode` is enabled in the config, any item held by a permitted player becomes a Creative Killer. No special sword is required — a regular hit with anything (a stick, a block, a fist) will instantly eliminate the target.
@@ -74,12 +65,12 @@ Server administrators can grant permissions to regular players, allowing them to
 | `creative-killer.kill` | Allows killing all entities, including players and mobs, using Creative Killer. |
 | `creative-killer.kill.player` | Allows killing players using Creative Killer. |
 | `creative-killer.kill.mob` | Allows killing mobs using Creative Killer. |
-| `creative-killer.getCK` | Allows obtaining the Creative Killer sword using the `/ck` command. |
+| `creative-killer.getck` | Allows obtaining the Creative Killer sword using the `/ck` command. |
 | `creative-killer.kill.withAnyItem` | Allows killing entities using **any item** when `active_all_mode` is enabled. |
 
 The general permission grants access to both player and mob targets. The specific permissions grant access only to their respective target types.
 
-The `creative-killer.getCK` permission is required to use the `/ck` command, which gives the player a Creative Killer sword.
+The `creative-killer.getck` permission is required to use the `/ck` command, which gives the player a Creative Killer sword.
 
 The `creative-killer.kill.withAnyItem` permission is only relevant when `active_all_mode` is enabled. It is checked separately from the sword permissions.
 

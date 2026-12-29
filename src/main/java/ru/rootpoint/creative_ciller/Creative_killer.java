@@ -7,11 +7,13 @@ import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -145,15 +147,22 @@ public class Creative_killer implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(
                 Commands.literal("ck")
-                        .requires(source -> {
+                        /*.requires(source -> {
                             if (source.getPlayer() == null) return false;
                             final CompletableFuture<Boolean> hasPermission = hasPermission(source.getPlayer(), "creative-killer.getCK");
                             if (!config.permissionsForOpsNeededCategories().contains(OperationType.GET_CK) && source.getLevel().getServer().getPlayerList().isOp(source.getPlayer().nameAndId())) return true;
                             else return hasPermission.join();
-                        })
+                        })*/
+                        .requires(PermissionPredicates.require(
+                                Identifier.fromNamespaceAndPath("creative-killer", "get_ck"),
+                                true))
                         .executes((context) -> {
                             if (context.getSource().getPlayer() == null) {
                                 context.getSource().sendFailure(Component.literal("Player is null"));
+                                return 0;
+                            }
+                            if (!(!config.permissionsForOpsNeededCategories().contains(OperationType.GET_CK) && context.getSource().getLevel().getServer().getPlayerList().isOp(context.getSource().getPlayer().nameAndId()) && !hasPermission(context.getSource().getPlayer(), "creative-killer.getck").join())) {
+                                context.getSource().sendFailure(Component.literal("You do not have permission to perform this command"));
                                 return 0;
                             }
                             else if (!context.getSource().getPlayer().isAlive()) {

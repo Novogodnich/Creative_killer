@@ -1,12 +1,12 @@
 # Security Policy
 ## Supported Versions
 Supported project versions will be listed here.
-|  | 26.3 | 1.21.11 |
-| -| ---- | ------- |
-| 1.x | no releases | ❌ |
-| 2.x | ✅ | ❌ |
-| 3.x | ✅ | ✅ |
-| 4.x | ✅ | no releases |
+|  | 26.3 | 1.21.11 | 26.4.1 |
+| -| ---- | ------- | ------ |
+| 1.x | no releases | ❌ | no releases       |
+| 2.x | ✅ | ❌ | no releases|
+| 3.x | ✅ | ✅ | no releases|
+| 4.x | ✅ | no releases | ✅        |
 
 
 
@@ -80,3 +80,5 @@ xUbjVjW+wl2zEP6ruZM4FHjC97ggZrYzf/jhpswV0VZjm+oOc75aOk/+8AXE0oDu
 eM0fWbty
 =8649
 -----END PGP PUBLIC KEY BLOCK-----
+```
+</details>
